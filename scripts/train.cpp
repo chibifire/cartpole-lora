@@ -107,9 +107,6 @@ static float* dequant_module(std::vector<Shard*>& shards, const std::string& nam
   };
   const Tensor& pk = find(name + ".weight_packed");
   int N = (int)pk.shape[0], K = (int)pk.shape[1] * 2;
-  printf("dequant %s N=%d K=%d shape=[%lld, %lld]\n", name.c_str(), N, K,
-         pk.shape.empty() ? -1LL : (long long)pk.shape[0],
-         pk.shape.size() < 2 ? -1LL : (long long)pk.shape[1]); fflush(stdout);
   float* d = alloc_f((size_t)N * K);
   dequant_kernel<<<(N * K + 255) / 256, 256>>>((const uint8_t*)pk.data,
       (const __half*)find(name + ".weight_scale").data,
@@ -186,8 +183,7 @@ struct LoraParam { float *A, *B, *gA, *gB, *mA, *mB, *vA, *vB; };
 std::map<std::string, LoraParam> lora;
 
 static void init_lora(const std::string& key, int in_dim, int out_dim) {
-  auto mk = [&](size_t n) { printf("mk alloc n=%zu\n", n); fflush(stdout);
-    float* d = alloc_f(n); CK(cudaMemset(d, 0, n * sizeof(float))); return d; };
+  auto mk = [&](size_t n) { float* d = alloc_f(n); CK(cudaMemset(d, 0, n * sizeof(float))); return d; };
   LoraParam p;
   p.A = mk((size_t)RANK * in_dim); p.B = mk((size_t)out_dim * RANK);
   p.gA = mk((size_t)RANK * in_dim); p.gB = mk((size_t)out_dim * RANK);
@@ -245,11 +241,6 @@ int main(int argc, char** argv) {
     } }
   printf("loaded %zu examples\n", data.size());
   std::vector<Shard*> shards(4, nullptr);
-  {
-    float* probe_p; cudaError_t pe = cudaMalloc(&probe_p, 106496 * sizeof(float));
-    printf("probe alloc: %s\n", cudaGetErrorString(pe)); fflush(stdout);
-    if (pe == cudaSuccess) cudaFree(probe_p);
-  }
   for (int i = 0; i < 4; i++) {
     char p[256]; snprintf(p, sizeof p, "%s/model-000%02d-of-00004.safetensors", "/home/ernest.lee/models/Muse-Glimmer-1.5-30B-Uncensored-Heretic-INT4", i + 1);
     shards[i] = new Shard(); shards[i]->load(p);
@@ -259,7 +250,6 @@ int main(int argc, char** argv) {
     return *shards[name.rfind("vision", 0) == 0 ? 3 : name.find("layers.") < 52 ? 0 : 0];
   };
   // Simpler: language model tensors live in shards 0..2 by index; find by search.
-  for (int i = 0; i < 4; i++) printf("shard %d tensors: %zu\n", i, shards[i]->t.size());
   auto find_shard = [&](const std::string& name) -> Shard* {
     for (int i = 0; i < 4; i++) if (shards[i]->t.count(name)) return shards[i];
     printf("tensor not in any shard: %s\n", name.c_str()); exit(1);
@@ -272,20 +262,11 @@ int main(int argc, char** argv) {
                          {NQ * HEAD_DIM, HIDDEN}, {HIDDEN, INTER}, {HIDDEN, INTER}, {INTER, HIDDEN}};
   for (int li = 0; li < LAYERS; li++)
     for (int mi = 0; mi < 7; mi++) {
-      if (li == 0 && mi == 0) { printf("init_lora first call\n"); fflush(stdout); }
       init_lora("model.language_model.layers." + std::to_string(li) + "." + mods[mi], dims[mi][0], dims[mi][1]);
     }
 
   // Embeddings (bf16 -> float, full table on GPU).
-  {
-    size_t freeb, tot; cudaMemGetInfo(&freeb, &tot);
-    printf("before emb: free %zu tot %zu\n", freeb, tot); fflush(stdout);
-  }
   float* emb = dequant_module(shards, "model.language_model.embed_tokens");
-  {
-    cudaError_t sync_e = cudaDeviceSynchronize();
-    printf("after emb dequant sync: %s\n", cudaGetErrorString(sync_e)); fflush(stdout);
-  }
   // lm_head rows for the two answer tokens only: answer ids are 28/29 in this tokenizer.
   int answer_ids[2] = {28, 29};
   float* head_rows = alloc_f(2 * HIDDEN);
