@@ -24,7 +24,9 @@ features from `extract_features.py`.
 ## Curriculum
 
 See `CURRICULUM.md`: one cumulative adapter, grown stage by stage with
-replay. Promotion requires held-out decision accuracy ≥ 0.90 twice.
+replay. Promotion uses the chance-adjusted score (Wilson lower bound on
+accuracy, mapped through the majority-baseline adjustment) on two
+disjoint seed sets, with ECE ≤ 0.05.
 
 ## Layout
 

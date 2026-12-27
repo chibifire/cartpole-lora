@@ -318,7 +318,7 @@ int main(int argc, char** argv) {
           CK(cudaMemcpy(c.h_in, hcur, HIDDEN * sizeof(float), cudaMemcpyDeviceToDevice));
           Shard& sh = *find_shard("model.language_model.layers." + std::to_string(li) + ".input_layernorm.weight");
           float* wnorm = h2d_bf16(sh.get("model.language_model.layers." + std::to_string(li) + ".input_layernorm.weight"));
-          rmsnorm_fwd<<<1, 256>>>(hcur, wnorm, c.hn, c.inv, HIDDEN, 0);
+          rmsnorm_fwd<<<1, 256>>>(hcur, wnorm, c.hn, c.inv, HIDDEN, 1e-5);
           cudaFree(wnorm);
           // q/k/v
           float* Wq = dequant_module(shards, "model.language_model.layers." + std::to_string(li) + ".self_attn.q_proj");
@@ -351,7 +351,7 @@ int main(int argc, char** argv) {
           add_kernel<<<(HIDDEN + 255) / 256, 256>>>(c.h_mid, c.h_mid, c.o_in, HIDDEN);
           // MLP
           float* wnorm2 = h2d_bf16(find_shard("model.language_model.layers." + std::to_string(li) + ".post_feedforward_layernorm.weight")->get("model.language_model.layers." + std::to_string(li) + ".post_feedforward_layernorm.weight"));
-          rmsnorm_fwd<<<1, 256>>>(c.h_mid, wnorm2, c.hn2, c.inv2, HIDDEN, 0);
+          rmsnorm_fwd<<<1, 256>>>(c.h_mid, wnorm2, c.hn2, c.inv2, HIDDEN, 1e-8);
           cudaFree(wnorm2);
           float* Wg = dequant_module(shards, "model.language_model.layers." + std::to_string(li) + ".mlp.gate_proj");
           float* Wu = dequant_module(shards, "model.language_model.layers." + std::to_string(li) + ".mlp.up_proj");
@@ -376,7 +376,7 @@ int main(int argc, char** argv) {
           // final norm (model.norm)
           Shard& shn = *find_shard("model.language_model.norm.weight");
           float* wn = h2d_bf16(shn.get("model.language_model.norm.weight"));
-          rmsnorm_fwd<<<1, 256>>>(x, wn, hn_final, inv, HIDDEN, 0);
+          rmsnorm_fwd<<<1, 256>>>(x, wn, hn_final, inv, HIDDEN, 1e-5);
           cudaFree(wn);
           // logits for the two answer tokens (host dot product)
           float logits[2];

@@ -76,14 +76,13 @@ def mm_bwd_a : SlangFunctionDecl := entry "mm_bwd_a"
 /-- y[i] = x[i] * w[i] * inv_rms; inv_rms = rsqrt(mean(x^2) + eps), stored. -/
 def rmsnorm_fwd : SlangFunctionDecl := entry "rmsnorm_fwd"
   [buf "x" "float", buf "w" "float", rw_ "y" "float", rw_ "inv" "float",
-   num "dim", num "eps_bits"]
-  ([letU "i" (op "+" (op "*" (v "gid") (n 256)) (v "tid"))]
-   ++ [.ifNoElse (op "<" (v "i") (v "dim")) ([
+   num "dim", flt "eps"]
+  ([letU "i" (op "+" (op "*" (v "gid") (n 256)) (v "tid"))] ++ [.ifNoElse (op "<" (v "i") (v "dim")) ([
      letF "ss" (f "0.0"),
      .forCount "k" (n 0) (v "dim") [set (v "ss") (fma (at_ "x" (v "k")) (at_ "x" (v "k")) (v "ss"))],
-     letF "rms" (call "rsqrt" [op "+" (op "/" (v "ss") (v "dim")) (f "1e-06")]),
+     letF "rms" (call "rsqrt" [op "+" (op "/" (v "ss") (v "dim")) (v "eps")]),
      set (at_ "inv" (n 0)) (v "rms"),
-     set (at_ "y" (v "i")) (op "*" (op "*" (v "rms") (at_ "w" (v "i"))) (at_ "x" (v "i")))],
+     set (at_ "y" (v "i")) (op "*" (op "*" (v "rms") (at_ "w" (v "i"))) (at_ "x" (v "i")))])])
 /-- Adam step for one parameter element; state in m, v, step counter in t. -/
 def adam_step : SlangFunctionDecl := entry "adam_step"
   [rw_ "p" "float", buf "g" "float", rw_ "m" "float", rw_ "v" "float",

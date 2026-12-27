@@ -143,7 +143,7 @@ extern "C" __global__ void mm_bwd_a(StructuredBuffer<float> dy_0, StructuredBuff
 }
 
 
-extern "C" __global__ void rmsnorm_fwd(StructuredBuffer<float> x_0, StructuredBuffer<float> w_0, RWStructuredBuffer<float> y_0, RWStructuredBuffer<float> inv_0, uint dim_0, uint eps_bits_0)
+extern "C" __global__ void rmsnorm_fwd(StructuredBuffer<float> x_0, StructuredBuffer<float> w_0, RWStructuredBuffer<float> y_0, RWStructuredBuffer<float> inv_0, uint dim_0, float eps_0)
 {
     uint i_0 = blockIdx.x * 256U + threadIdx.x;
     if(i_0 < dim_0)
@@ -166,12 +166,13 @@ extern "C" __global__ void rmsnorm_fwd(StructuredBuffer<float> x_0, StructuredBu
             ss_0 = _S3;
             k_0 = k_1;
         }
-        float rms_0 = (F32_rsqrt((ss_0 / float(dim_0) + 9.99999997475242708e-07f)));
+        float rms_0 = (F32_rsqrt((ss_0 / float(dim_0) + eps_0)));
         *(&(inv_0)[0U]) = rms_0;
         float * _S4 = (&(y_0)[i_0]);
         float _S5 = __ldg((&(w_0)[i_0]));
-        float _S6 = __ldg((&(x_0)[i_0]));
-        *_S4 = (F32_fma((rms_0), (_S5), (_S6)));
+        float _S6 = rms_0 * _S5;
+        float _S7 = __ldg((&(x_0)[i_0]));
+        *_S4 = _S6 * _S7;
     }
     return;
 }

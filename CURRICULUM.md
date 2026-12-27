@@ -59,17 +59,39 @@ decision readout.
 
 ## Promotion
 
-- **Chance-adjust.** `score = (acc - 1/k) / (1 - 1/k)` for a k-option
-  decision. Promote when the Wilson lower bound of `score` is at least
-  0.70, on two disjoint seed sets, with at least 1,000 held-out decisions.
-- **Calibration.** Fit temperature on a calibration split and require
-  ECE ≤ 0.05 on the held-out set.
+- **Chance-adjust against the stronger baseline.** `chance = max(1/k, majority rate)`;
+  `score = (acc - chance) / (1 - chance)`. The Wilson lower bound is computed
+  on accuracy with `n`, then mapped through the same adjustment. Promote when
+  that bound is at least 0.70, on two disjoint seed sets (distinct `seed_set`
+  ids), with at least 1,000 held-out decisions each.
+- **Calibration.** Fit temperature on a calibration split (at least 50 rows
+  per answer type, as in decider's `calibrate.py`) and require ECE ≤ 0.05 on
+  the held-out set.
 - **Return.** From stage 3 on, also require mean episode return above the
   zero-B baseline on fresh episode seeds.
-- **Split by episode seed, not by row.**
+- **Split by episode seed, not by row.** Eight seeds per judgment, each a
+  different problem rather than a repeat.
 - **Baselines reported per stage:** majority class, zero-B, and the
   linear probe.
-- **Demote** when any replayed stage falls below its bar.
+- **First uncleared stage stops the frontier.** A higher stage cannot become
+  the frontier while a lower one is uncleared; a recent failure demotes.
+
+## Level search
+
+Stages are seed levels in a buffer, not a fixed order. A level is a
+parameter tuple: environment, decision type (Noul/Choice/Score), number of
+options, history length, distractor count and state-range difficulty. Levels
+are sampled by regret priority, `ρ = 1[s≥1] − s`, averaged per level over a
+rolling window of 16 (initialised at 0.5), with an explore fraction of
+random levels; informative levels mutate to harder neighbours. Keep a
+change only when the frontier success rate rises, and record it in
+`CHANGELOG.md`.
+
+## Belief questions
+
+Add verifiable calibration reward: "will the pole fall within N steps?"
+as a Noul, scored by log score against simulator outcomes. Pair these
+with the decision questions in the same one-pass readout.
 
 ## Measurement
 
