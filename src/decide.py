@@ -26,8 +26,8 @@ def decide(state):
         body = json.dumps({"model": "muse-glimmer-1.5-30b-qengine",
                            "messages": [{"role": "user", "content": prompt}],
                            "chat_template_kwargs": {"enable_thinking": False},
-                           "max_tokens": 1, "temperature": 0,
-                           "logprobs": True, "top_logprobs": 2}).encode()
+                           "max_tokens": 64, "temperature": 0,
+                           "logprobs": True, "top_logprobs": 10}).encode()
         req = urllib.request.Request(API, data=body, headers={"Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
@@ -37,12 +37,15 @@ def decide(state):
             continue
         choice = resp["choices"][0]
         lp = choice.get("logprobs", {}).get("content", [])
-        if lp:
-            top = {t["token"]: t["logprob"] for t in lp[0].get("top_logprobs", [])}
-            if "0" in top and "1" in top:
-                m = max(top["0"], top["1"])
-                p1 = np.exp(top["1"] - m) / (np.exp(top["0"] - m) + np.exp(top["1"] - m))
-                return (1 if p1 > 0.5 else 0), float(p1)
+        # Thinking off still emits a forced close before the answer; the
+        # decision readout is the logprobs of the answer token, not lp[0].
+        for entry in lp:
+            if entry.get("token") in ("0", "1"):
+                top = {t["token"]: t["logprob"] for t in entry.get("top_logprobs", [])}
+                if "0" in top and "1" in top:
+                    m = max(top["0"], top["1"])
+                    p1 = np.exp(top["1"] - m) / (np.exp(top["0"] - m) + np.exp(top["1"] - m))
+                    return (1 if p1 > 0.5 else 0), float(p1)
         last_err = ValueError("no usable decision readout")
     raise last_err
 

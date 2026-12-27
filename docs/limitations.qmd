@@ -19,8 +19,11 @@ This page lists what the system does not do.
   examples, within noise.
 - The parity gates in [Decider mode](decide-mode.qmd) have not passed
   yet. No training is promoted until they do.
-- `src/decide.py` has not yet been run in a closed episode against the
-  served model with the adapter loaded.
+- Closed-loop episodes (5, seed 42, max 500 steps) with the adapter
+  loaded in a separate LoRA-build instance: mean 28.2 steps
+  (29, 29, 36, 17, 30). The same run on the base instance: mean 10.6
+  (11, 11, 10, 10, 11). The adapter improves on the base and does not
+  solve the puzzle: neither survives an episode.
 
 For related information, see: [Decider mode](decide-mode.qmd),
 [Roadmap](roadmap.qmd).

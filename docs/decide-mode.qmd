@@ -14,7 +14,7 @@ on `http://127.0.0.1:8135/v1`.
   "model": "muse-glimmer-1.5-30b-qengine",
   "messages": [{"role": "user", "content": "<state + typed question>"}],
   "chat_template_kwargs": {"enable_thinking": false},
-  "max_tokens": 1,
+  "max_tokens": 64,
   "temperature": 0,
   "logprobs": true,
   "top_logprobs": 2
@@ -34,7 +34,7 @@ score.
 | Rule | Why |
 | --- | --- |
 | Thinking off | With thinking on, the readout is taken after generated reasoning, not at the decision position. |
-| `max_tokens: 1` | Larger values read the readout after generation has started. |
+| `max_tokens: 64` | Thinking off still emits a forced close before the answer; the readout is the logprobs of the answer token, not the first entry. `max_tokens: 1` never reaches the answer. |
 | Softmax over the two option tokens only | The other tokens are not options. |
 
 > **Warning**
