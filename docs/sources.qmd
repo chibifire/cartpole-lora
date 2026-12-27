@@ -3,7 +3,7 @@
 This page lists every file the pages read, as named in `sources.json`.
 
 | Alias | File |
-|---|---|
+| --- | --- |
 | decide | `decide.py` |
 | train | `train_down.py` |
 | extract | `extract_features.py` |

@@ -4,7 +4,7 @@ This index covers the terms of this project. Each card states what the
 term is, how it works, why it is so, and where its code is.
 
 | Term | What it is | How | Why | Code |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Decider mode | One forward pass that scores a typed decision | First-token logprobs over the option tokens, softmaxed over those tokens only | No generation, no parsing | `decide.py` |
 | Readout | The decision taken at the last prompt position | `max_tokens: 1`, thinking off | The distribution before any generated token | `decide.py` |
 | Feature cache | Frozen features for one layer slice | `r` and `down_in` cached at the last prompt position | Everything upstream is frozen, so the cache is exact | `extract_features.py` |

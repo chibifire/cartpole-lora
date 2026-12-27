@@ -32,7 +32,7 @@ position. You seed no answer token: prefill changes the distribution you
 score.
 
 | Rule | Why |
-|---|---|
+| --- | --- |
 | Thinking off | With thinking on, the readout is taken after generated reasoning, not at the decision position. |
 | `max_tokens: 1` | Larger values read the readout after generation has started. |
 | Softmax over the two option tokens only | The other tokens are not options. |
