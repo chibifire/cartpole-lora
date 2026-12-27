@@ -5,12 +5,13 @@ then final RMSNorm and the two answer-token head rows. Everything upstream
 of down_proj is frozen and already cached in features_down51.npz.
 """
 import json, os
+from pathlib import Path
 import numpy as np
 import torch
 from safetensors import safe_open
 
 HIDDEN, INTER, RANK, SCALE = 6656, 19968, 16, 1.0
-CKPT = "/home/ernest.lee/models/glimmer-bf16-train"
+CKPT = os.environ.get("GLIMMER_BF16", str(Path.home() / "models" / "glimmer-bf16-train"))
 OUT = "adapter_down51"
 
 def load_tensor(name, device):

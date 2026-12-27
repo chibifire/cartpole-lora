@@ -7,7 +7,8 @@ last prompt position only:
 Both are exactly the inputs a down_proj LoRA needs; everything below the
 last layer is frozen, so this is exact, not an approximation.
 """
-import json, sys, time
+import json, os, sys, time
+from pathlib import Path
 import numpy as np
 import torch
 from transformers import AutoTokenizer, MuseGlimmerForConditionalGeneration, BitsAndBytesConfig
@@ -20,7 +21,7 @@ def main(limit=1500):
     cfg = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_compute_dtype=torch.bfloat16,
                              bnb_4bit_quant_type='nf4')
     model = MuseGlimmerForConditionalGeneration.from_pretrained(
-        "/home/ernest.lee/models/glimmer-bf16-train", quantization_config=cfg,
+        os.environ.get("GLIMMER_BF16", str(Path.home() / "models" / "glimmer-bf16-train")), quantization_config=cfg,
         device_map="cuda:0")
     model.eval()
     layer = model.model.language_model.layers[-1]

@@ -4,8 +4,8 @@ from pathlib import Path
 import torch
 from safetensors.torch import load_file, save_file
 
-SRC = Path("/home/ernest.lee/models/Muse-Glimmer-1.5-30B-Uncensored-Heretic-INT4")
-OUT = Path("/home/ernest.lee/models/glimmer-bf16-train")
+SRC = Path(os.environ.get("GLIMMER_INT4", Path.home() / "models" / "Muse-Glimmer-1.5-30B-Uncensored-Heretic-INT4"))
+OUT = Path(os.environ.get("GLIMMER_BF16", Path.home() / "models" / "glimmer-bf16-train"))
 
 def unpack4(packed, groups):
     even = packed & 0x0F

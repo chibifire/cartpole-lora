@@ -1,12 +1,13 @@
 """Generate decide-style training data: tokenized prompts from the expert."""
-import json, sys
+import json, os, sys
 sys.path.insert(0, ".")
 import numpy as np
 from cartpole import expert_dataset
 from transformers import AutoTokenizer
 
+from pathlib import Path
 tok = AutoTokenizer.from_pretrained(
-    "/home/ernest.lee/models/Muse-Glimmer-1.5-30B-Uncensored-Heretic-INT4")
+    os.environ.get("GLIMMER_INT4", Path.home() / "models" / "Muse-Glimmer-1.5-30B-Uncensored-Heretic-INT4"))
 PROMPT = (
     "CartPole: keep the pole upright. State (cart position, cart velocity, "
     "pole angle, pole angular velocity) = ({x:.3f}, {xd:.3f}, {th:.3f}, {thd:.3f}). "
