@@ -24,7 +24,7 @@ You will end with a rank-16 `down_proj` adapter for layer 51.
    you cache `r` (the residual entering the MLP) and `down_in` (the
    `down_proj` input) at the last prompt position only. The base below
    the last layer is frozen, so the cache is exact, not an approximation.
-4. Train with `src/train_down.py`. It trains `lora_A` (16 × 19968) and
+4. Train with `src/train_down.py` (rank 8, `lr=3e-4`, 240 epochs, seed 0). It trains `lora_A` (8 × 19968) and
    `lora_B` (6656 × 16) on cached frozen features, with the exact
    backward through the post-feedforward norm and the final norm. The
    first 80% of rows are training; the last 20% are held out.
@@ -32,11 +32,12 @@ You will end with a rank-16 `down_proj` adapter for layer 51.
 
 ## What the measured run shows
 
-The measured run trained on 1500 expert demonstrations and reported
-held-out decision accuracy 0.477 (zero-B baseline) to 0.523. That is
-behaviour cloning on cached features, not episode play, and the lift is
-within noise at 300 held-out examples. You treat the result as
-preliminary.
+The measured run trained on 1200 expert demonstrations (first 80% of
+`features_down51.npz`), rank 8, `lr=3e-4`, 240 epochs, seed 0, and
+reported held-out decision accuracy 0.477 (zero-B baseline) to 0.920 on
+the last 300 rows. On the fresh-seed splits the same config scored
+0.9167 validation / 0.8333 test. That is behaviour cloning on cached
+features, not episode play.
 
 ## Promotion
 

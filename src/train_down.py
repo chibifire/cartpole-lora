@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-"""Train LoRA (rank 16) on layer 51's down_proj only, from cached frozen features.
+"""Train LoRA (rank 8) on layer 51's down_proj only, from cached frozen features.
 
 Forward is exact for this slice: out = r + W_d(down_in) + scale*B(A(down_in)),
 then final RMSNorm and the two answer-token head rows. Everything upstream
@@ -14,7 +14,8 @@ import numpy as np
 import torch
 from safetensors import safe_open
 
-HIDDEN, INTER, RANK, SCALE = 6656, 19968, 16, 1.0
+HIDDEN, INTER, RANK, SCALE = 6656, 19968, 8, 1.0
+LR, EPOCHS = 3e-4, 240
 CKPT = os.environ.get("GLIMMER_BF16", str(Path.home() / "models" / "glimmer-bf16-train"))
 OUT = "adapter_down51"
 
@@ -38,10 +39,11 @@ def main():
     head = head_all[[28, 29]].clone()
     target = (ans == 29).long()  # 28 -> left (0), 29 -> right (1)
     n_train = int(len(ans) * 0.8)
+    torch.manual_seed(0)
     A = torch.randn(RANK, INTER, device=dev) * 0.02
     B = torch.zeros(HIDDEN, RANK, device=dev)
     A.requires_grad_(True); B.requires_grad_(True)
-    opt = torch.optim.Adam([A, B], lr=2e-3)
+    opt = torch.optim.Adam([A, B], lr=LR)
 
     def forward(i0, i1, with_lora=True):
         x = d[i0:i1]
@@ -61,12 +63,12 @@ def main():
             return (forward(i0, i1, with_lora).argmax(-1) == target[i0:i1]).float().mean().item()
 
     print("baseline held-out accuracy:", accuracy(n_train, len(ans), with_lora=False))
-    for epoch in range(30):
+    for epoch in range(EPOCHS):
         opt.zero_grad()
         logits = forward(0, n_train)
         loss = torch.nn.functional.cross_entropy(logits, target[:n_train])
         loss.backward(); opt.step()
-        if epoch % 5 == 0 or epoch == 29:
+        if epoch % 20 == 0 or epoch == EPOCHS - 1:
             print(f"epoch {epoch} train_loss {loss.item():.4f} held-out acc {accuracy(n_train, len(ans)):.3f}")
     print("final held-out accuracy:", accuracy(n_train, len(ans)))
 
