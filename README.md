@@ -94,6 +94,4 @@ disjoint seed sets, with ECE ≤ 0.05.
 - `extract_features.py` — frozen-feature extraction (last-layer `down_proj`)
 - `train_down.py` — exact-backward `down_proj` LoRA training
 - `scripts/make_data.py`, `scripts/make_splits.py` — train / validation / test generation
-- `kernels/` — LeanSlang training kernels (`mm_fwd`, `mm_bwd_*`,
-  `rmsnorm_fwd`, `adam_step`)
 - `CURRICULUM.md`, `curriculum.py` — frontier tracking
