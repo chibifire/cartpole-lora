@@ -12,8 +12,8 @@ import numpy as np
 import torch
 from transformers import AutoTokenizer, MuseGlimmerForConditionalGeneration, BitsAndBytesConfig
 
-IN = "train_data.jsonl"
-OUT = "features_down51.npz"
+IN = sys.argv[2] if len(sys.argv) > 2 else "train_data.jsonl"
+OUT = sys.argv[3] if len(sys.argv) > 3 else "features_down51.npz"
 
 def main(limit=1500):
     rows = [json.loads(l) for l in open(IN)][:limit]

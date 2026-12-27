@@ -1,0 +1,1 @@
+CartPole: keep the pole upright. State (cart position, cart velocity, pole angle, pole angular velocity) = ({x:.3f}, {xd:.3f}, {th:.3f}, {thd:.3f}). Pole angle 0 is upright. Reply with exactly one digit: 0 to push left, 1 to push right.
