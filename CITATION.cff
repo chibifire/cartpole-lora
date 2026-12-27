@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+title: Glimmer CartPole LoRA
+message: Rank-16 LoRA on layer 51 down_proj, trained on expert CartPole decisions.
+authors:
+  - family-names: Lee
+    given-names: K. S. Ernest (iFire)
+version: 0.1.0
+license: MIT
