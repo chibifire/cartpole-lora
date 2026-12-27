@@ -27,10 +27,13 @@ frontier. A stage is promoted when held-out decision accuracy is at least
 
 ## Training
 
-One LoRA adapter per stage (rank 16, all `_proj` modules, INT4 base frozen).
-An adapter is trained from the expert policy's decisions on held-out states,
-then evaluated on a fresh seed set. Promotion moves the frontier one stage
-up; the previous stage's adapter is kept as a regression baseline.
+One cumulative adapter (rank 16, INT4 base frozen), grown stage by stage.
+Each stage trains the same adapter on fresh expert decisions with replay
+of earlier stages mixed in, so one adapter serves the whole frontier.
+Adapters are snapshotted at each promotion for regression checks.
+
+Option labels are single tokens with thinking off, so every stage is
+scored by one decision readout.
 
 ## Measurement
 
