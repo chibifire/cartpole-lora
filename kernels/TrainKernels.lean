@@ -83,7 +83,7 @@ def rmsnorm_fwd : SlangFunctionDecl := entry "rmsnorm_fwd"
      .forCount "k" (n 0) (v "dim") [set (v "ss") (fma (at_ "x" (v "k")) (at_ "x" (v "k")) (v "ss"))],
      letF "rms" (call "rsqrt" [op "+" (op "/" (v "ss") (v "dim")) (f "1e-06")]),
      set (at_ "inv" (n 0)) (v "rms"),
-     set (at_ "y" (v "i")) (fma (v "rms") (at_ "w" (v "i")) (at_ "x" (v "i")))])])
+     set (at_ "y" (v "i")) (op "*" (op "*" (v "rms") (at_ "w" (v "i"))) (at_ "x" (v "i")))],
 /-- Adam step for one parameter element; state in m, v, step counter in t. -/
 def adam_step : SlangFunctionDecl := entry "adam_step"
   [rw_ "p" "float", buf "g" "float", rw_ "m" "float", rw_ "v" "float",

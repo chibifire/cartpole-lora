@@ -3,7 +3,7 @@
 Records stage evaluations in curriculum_log.jsonl and reports the current
 frontier: the highest stage that has cleared the promotion bar twice.
 """
-import json
+import json, os
 
 LOG = "curriculum_log.jsonl"
 PROMOTION_BAR = 0.90
@@ -15,6 +15,8 @@ def record(stage, accuracy, ece=None, latency_ms=None):
                             "ece": ece, "latency_ms": latency_ms}) + "\n")
 
 def frontier():
+    if not os.path.exists(LOG):
+        return -1
     history = {}
     with open(LOG) as f:
         for line in f:

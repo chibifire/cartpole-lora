@@ -11,7 +11,9 @@ Trained on 1500 expert demonstrations (80/20 split), LoRA rank 16 on
 layer 51's `down_proj` only, frozen INT4 base, 30 epochs of Adam on the
 two-option loss:
 
-- Held-out decision accuracy: 0.477 (zero-B baseline) → 0.600 (trained)
+- Held-out decision accuracy: 0.477 (zero-B baseline) → 0.523 (corrected
+  post-feedforward norm + final-norm eps; preliminary — this is behaviour
+  cloning on cached features, not yet episode play)
 - Adapter: `adapter_down51/` (BF16 PEFT format, `lora_A` 16×19968,
   `lora_B` 6656×16)
 

@@ -4,7 +4,12 @@ platforms = ["linux-64"]
 
 [dependencies]
 python = ">=3.11"
+torch = ">=2.5"
+transformers = ">=4.50"
+safetensors = ">=0.4"
+numpy = ">=1.26"
 cuda-toolkit = ">=12.8"
 
 [tasks]
-train = "python scripts/train_down.py"
+train = "python train_down.py"
+extract = "python extract_features.py"

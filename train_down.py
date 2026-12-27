@@ -27,6 +27,7 @@ def main():
     d = torch.tensor(data["down_in"], dtype=torch.float32, device=dev)
     ans = torch.tensor(data["answer"], device=dev)
     W = load_tensor("model.language_model.layers.51.mlp.down_proj.weight", dev).float()
+    post_w = load_tensor("model.language_model.layers.51.post_feedforward_layernorm.weight", dev).float()
     norm_w = load_tensor("model.language_model.norm.weight", dev).float()
     head_all = load_tensor("lm_head.weight", dev).float()
     head = head_all[[28, 29]].clone()
@@ -42,8 +43,11 @@ def main():
         y = x @ W.T
         if with_lora:
             y = y + SCALE * (x @ A.T @ B.T)
-        out = r[i0:i1] + y
-        rms = torch.sqrt((out * out).mean(-1, keepdim=True) + 1e-8)
+        # Post-feedforward norm is centered: (y * rsqrt(mean(y^2)+eps)) * (1 + w), eps = post_norm_eps.
+        rms_post = torch.sqrt((y * y).mean(-1, keepdim=True) + 1e-8)
+        out = r[i0:i1] + y * (1.0 / rms_post) * (1.0 + post_w)
+        # Final norm is plain RMSNorm with scale weight, eps = rms_norm_eps.
+        rms = torch.sqrt((out * out).mean(-1, keepdim=True) + 1e-5)
         logits = ((out / rms) * norm_w @ head.T) * 0.19611613513818404
         return 20.0 * torch.tanh(logits / 20.0)
 
