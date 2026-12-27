@@ -7,7 +7,6 @@ path = [
   "README.md",
   ".gitignore",
   "CITATION.cff",
-  "flake.lock",
   "pixi.toml",
   "prompt.txt",
 ]
