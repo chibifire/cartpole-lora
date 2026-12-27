@@ -1,0 +1,8 @@
+*.npz
+adapter_*
+scripts/train
+kernels/.lake/
+kernels/*.cu
+__pycache__/
+features_*.npz
+*.jsonl
