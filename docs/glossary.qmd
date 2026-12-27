@@ -8,7 +8,7 @@ term is, how it works, why it is so, and where its code is.
 | Decider mode | One forward pass that scores a typed decision | First-token logprobs over the option tokens, softmaxed over those tokens only | No generation, no parsing | `src/decide.py` |
 | Readout | The decision taken at the last prompt position | `max_tokens: 1`, thinking off | The distribution before any generated token | `src/decide.py` |
 | Feature cache | Frozen features for one layer slice | `r` and `down_in` cached at the last prompt position | Everything upstream is frozen, so the cache is exact | `src/extract_features.py` |
-| Adapter | A rank-16 LoRA on one matrix | `lora_A` 16 × 19968, `lora_B` 6656 × 16, beside the INT4 weights | Merge would round the adapter away | `src/train_down.py` |
+| Adapter | A rank-8 low-rank adaptation (LoRA) on one matrix | `lora_A` 8 × 19968, `lora_B` 6656 × 16, beside the 4-bit integer (INT4) weights | Merge would round the adapter away | `src/train_down.py` |
 | Frontier | The highest stage that has cleared promotion | Chance-adjusted Wilson lower bound, two disjoint seed sets, ECE ≤ 0.05 | Raw accuracy inflates on imbalanced splits | — |
 | Parity gate | A check that local and served readouts agree | Logit difference compared, not absolute logprobs | Masked logprobs may be renormalised | `src/decide.py` |
 

@@ -21,7 +21,7 @@ PROMPT = (
 rows = expert_dataset(60)
 out = []
 for state, action in rows[::3][:3000]:
-    ids = tok(PROMPT.format(x=state[0], xd=state[1], th=state[2], thd=state[3]),
+    ids = tok(PROMPT.format(cart_position=state[0], cart_velocity=state[1], pole_angle=state[2], pole_angular_velocity=state[3]),
               add_special_tokens=True)["input_ids"]
     out.append({"prompt_ids": ids, "answer_id": tok(str(action), add_special_tokens=False)["input_ids"][0],
                 "action": action})

@@ -15,12 +15,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np
 from cartpole import reset, step
 
-API = "http://127.0.0.1:8135/v1/chat/completions"
+api_url = "http://127.0.0.1:8135/v1/chat/completions"
 TEMPLATE = (Path(__file__).resolve().parent.parent / "data" / "prompt.txt"
             ).read_text().strip()
 
 def decide(state):
-    prompt = TEMPLATE.format(x=state[0], xd=state[1], th=state[2], thd=state[3])
+    prompt = TEMPLATE.format(cart_position=state[0], cart_velocity=state[1], pole_angle=state[2], pole_angular_velocity=state[3])
     last_err = None
     for _ in range(3):
         body = json.dumps({"model": "muse-glimmer-1.5-30b-qengine",
@@ -28,7 +28,7 @@ def decide(state):
                            "chat_template_kwargs": {"enable_thinking": False},
                            "max_tokens": 64, "temperature": 0,
                            "logprobs": True, "top_logprobs": 10}).encode()
-        req = urllib.request.Request(API, data=body, headers={"Content-Type": "application/json"})
+        req = urllib.request.Request(api_url, data=body, headers={"Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 resp = json.loads(r.read())
@@ -44,8 +44,8 @@ def decide(state):
                 top = {t["token"]: t["logprob"] for t in entry.get("top_logprobs", [])}
                 if "0" in top and "1" in top:
                     m = max(top["0"], top["1"])
-                    p1 = np.exp(top["1"] - m) / (np.exp(top["0"] - m) + np.exp(top["1"] - m))
-                    return (1 if p1 > 0.5 else 0), float(p1)
+                    probability_right = np.exp(top["1"] - m) / (np.exp(top["0"] - m) + np.exp(top["1"] - m))
+                    return (1 if probability_right > 0.5 else 0), float(probability_right)
         last_err = ValueError("no usable decision readout")
     raise last_err
 
@@ -55,8 +55,8 @@ def evaluate(n_episodes=3, max_steps=100, seed=42):
     for _ in range(n_episodes):
         state, total = reset(rng), 0
         for _ in range(max_steps):
-            action, p1 = decide(state)
-            decisions.append(p1)
+            action, probability_right = decide(state)
+            decisions.append(probability_right)
             state, _, terminated, _ = step(state, action)
             total += 1
             if terminated:
@@ -68,4 +68,4 @@ if __name__ == "__main__":
     scores, decisions = evaluate(int(sys.argv[1]) if len(sys.argv) > 1 else 3,
                                  int(sys.argv[2]) if len(sys.argv) > 2 else 100)
     print(f"decide: episodes={scores} mean={np.mean(scores):.1f}")
-    print(f"decisions={len(decisions)} mean P(right)={np.mean(decisions):.3f}")
+    print(f"decisions={len(decisions)} mean probability_right={np.mean(decisions):.3f}")

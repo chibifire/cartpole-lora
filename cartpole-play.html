@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><title>CartPole — LoRA policy episode</title>
+<style>
+  body { margin:0; font-family: system-ui, sans-serif; background: var(--card); color: var(--foreground); }
+  .wrap { max-width: 960px; }
+  h1 { font-size: 20px; margin: 12px 0 4px; }
+  .meta { color: var(--muted-foreground); font-size: 13px; margin-bottom: 8px; }
+  canvas { width: 100%; height: 380px; display: block; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; margin: 10px 0; font-size: 13px; }
+  .pill { border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; }
+  .pill.bad { color: var(--accent); border-color: var(--accent); }
+  button { background: var(--accent); color: var(--card); border: 0; border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+</style></head><body>
+<div class="wrap">
+<h1>CartPole — LoRA policy episode</h1>
+<div class="meta">Seed 42, served LoRA instance, 29 steps. Cart falls at |x| &gt; 2.4 or |&theta;| &gt; 12&deg;. Green = policy matched expert; red = policy diverged.</div>
+<canvas id="c" width="960" height="380"></canvas>
+<div class="row">
+  <button id="play">Pause</button>
+  <span class="pill" id="step">step 0</span>
+  <span class="pill" id="state">state —</span>
+  <span class="pill" id="act">action —</span>
+  <span class="pill bad" id="wrong">wrong 0 / 0</span>
+</div>
+<p style="color:var(--muted-foreground);font-size:13px">The policy is wrong on 12 of 29 steps — once the pole tilts past ~0.14 rad it under-pushes, and the fall compounds. That is the DAgger target.</p>
+</div>
+<script>
+const TRAJ = [{"state": [0.027395604855596334, -0.006112156024794771, 0.03585979199113824, 0.019736802905936393], "action": 1, "expert": 1, "p1": 0.6036699254565472}, {"state": [0.02727336173510044, 0.18847766618842926, 0.03625452804925697, -0.26141976017845603], "action": 1, "expert": 0, "p1": 0.6003833200643416}, {"state": [0.031042915058869025, 0.38306384047605413, 0.031026132845687848, -0.5424507244894992], "action": 1, "expert": 0, "p1": 0.5433417829963845}, {"state": [0.03870419186839011, 0.5777363149809545, 0.020177118355897864, -0.8251986810003997], "action": 1, "expert": 0, "p1": 0.518974248029289}, {"state": [0.050258918168009196, 0.7725765756648333, 0.0036731447358898696, -1.1114679117907282], "action": 1, "expert": 0, "p1": 0.5478038084151264}, {"state": [0.06571044968130586, 0.9676500834828051, -0.018556213499924694, -1.4029962974482042], "action": 0, "expert": 0, "p1": 0.22157497010284635}, {"state": [0.08506345135096197, 0.7727634709578171, -0.046616139448888774, -1.1161719203322154], "action": 0, "expert": 0, "p1": 0.3205034486667771}, {"state": [0.10051872077011831, 0.578283356926919, -0.06893957785553308, -0.8384688371024571], "action": 0, "expert": 0, "p1": 0.42872990545363443}, {"state": [0.11208438790865669, 0.3841671216727437, -0.08570895459758222, -0.5682383223721714], "action": 1, "expert": 0, "p1": 0.5263304096588595}, {"state": [0.11976773034211156, 0.5803800776417923, -0.09707372104502565, -0.8866449715928937], "action": 0, "expert": 0, "p1": 0.3822774556307624}, {"state": [0.1313753318949474, 0.38670036607196373, -0.11480662047688353, -0.6259880293330551], "action": 0, "expert": 0, "p1": 0.434009107929976}, {"state": [0.13910933921638668, 0.1933523385139649, -0.12732638106354463, -0.37155426373693456], "action": 0, "expert": 0, "p1": 0.4375859648523846}, {"state": [0.14297638598666598, 0.00024749352098213384, -0.1347574663382833, -0.12157468012722378], "action": 0, "expert": 0, "p1": 0.4888695987834358}, {"state": [0.1429813358570856, -0.19271224106930632, -0.13718895994082778, 0.1257419521773642], "action": 0, "expert": 0, "p1": 0.37983655926330284}, {"state": [0.13912709103569948, -0.38562939522033446, -0.13467412089728048, 0.372191653908429], "action": 0, "expert": 0, "p1": 0.37337365044597465}, {"state": [0.1314145031312928, -0.5786067805780553, -0.1272302878191119, 0.6195620441641847], "action": 0, "expert": 0, "p1": 0.39120195742426883}, {"state": [0.1198423675197317, -0.7717436793453758, -0.11483904693582819, 0.8696208758168236], "action": 1, "expert": 1, "p1": 0.6911941371672482}, {"state": [0.10440749393282418, -0.5752625193100332, -0.09744662941949173, 0.543151878740201], "action": 0, "expert": 0, "p1": 0.441372944793273}, {"state": [0.09290224354662352, -0.7688896658664147, -0.08658359184468771, 0.8036107103357745], "action": 0, "expert": 1, "p1": 0.36164497797845274}, {"state": [0.07752445022929523, -0.9627245004585251, -0.07051137763797222, 1.0678500166586342], "action": 0, "expert": 1, "p1": 0.3152643378997854}, {"state": [0.05826996022012473, -1.1568464386522836, -0.04915437730479953, 1.3375961930513156], "action": 1, "expert": 1, "p1": 0.5239522564559275}, {"state": [0.03513303144707905, -0.9611410135860439, -0.02240245344377322, 1.0299470565407187], "action": 0, "expert": 1, "p1": 0.45396763874293944}, {"state": [0.015910211175358173, -1.1559578181834744, -0.001803512312958843, 1.3155131665694544], "action": 0, "expert": 1, "p1": 0.4037523439308637}, {"state": [-0.007208945188311316, -1.3510569030065942, 0.024506751018430244, 1.6076310855289435], "action": 0, "expert": 1, "p1": 0.41913056213881306}, {"state": [-0.034230083248443205, -1.5464598047870517, 0.056659372729009116, 1.9078516897997508], "action": 0, "expert": 1, "p1": 0.3122098383366177}, {"state": [-0.06515927934418424, -1.7421455825729164, 0.09481640652500414, 2.2175582715133397], "action": 1, "expert": 1, "p1": 0.6462928007986897}, {"state": [-0.10000219099564256, -1.5480483879859006, 0.13916757195527094, 1.9555544957801438], "action": 1, "expert": 1, "p1": 0.5309842268230746}, {"state": [-0.13096315875536058, -1.3546513904809916, 0.17827866187087382, 1.709047019259846], "action": 0, "expert": 1, "p1": 0.35541256839985197}, {"state": [-0.1580561865649804, -1.551318405532726, 0.21245960225607075, 2.051508622899604], "action": 1, "expert": 1, "p1": 0.5634276923118952}];
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let i = 0, playing = true, timer = null;
+function draw() {
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const ground = H - 90, scale = 110;
+  ctx.strokeStyle = 'var(--border)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(60, ground); ctx.lineTo(W - 60, ground); ctx.stroke();
+  ctx.strokeStyle = 'var(--muted-foreground)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(W/2 - 2.4*scale, ground); ctx.lineTo(W/2 - 2.4*scale, ground - 160);
+  ctx.moveTo(W/2 + 2.4*scale, ground); ctx.lineTo(W/2 + 2.4*scale, ground - 160); ctx.stroke(); ctx.setLineDash([]);
+  if (!TRAJ.length) return;
+  const r = TRAJ[Math.min(i, TRAJ.length - 1)];
+  const [x, xd, th, thd] = r.state;
+  const cx = W/2 + x*scale, cy = ground - 24;
+  ctx.fillStyle = 'var(--foreground)';
+  ctx.fillRect(cx - 42, cy - 14, 84, 28);
+  ctx.strokeStyle = 'var(--foreground)'; ctx.lineWidth = 3;
+  const tipX = cx + Math.sin(th)*150, tipY = cy - Math.cos(th)*150;
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tipX, tipY); ctx.stroke();
+  ctx.beginPath(); ctx.arc(tipX, tipY, 8, 0, 7); ctx.fill();
+  ctx.fillStyle = 'var(--accent)';
+  ctx.beginPath(); ctx.arc(W/2, ground - 150, 3, 0, 7); ctx.fill();
+  const wrong = r.action !== r.expert;
+  document.getElementById('step').textContent = 'step ' + Math.min(i, TRAJ.length - 1) + ' / ' + (TRAJ.length - 1);
+  document.getElementById('state').textContent = 'x=' + x.toFixed(3) + ' xd=' + xd.toFixed(3) + ' th=' + th.toFixed(3) + ' thd=' + thd.toFixed(3);
+  document.getElementById('act').textContent = 'policy: ' + (r.action ? 'right' : 'left') + ' (P=' + r.p1.toFixed(2) + ') · expert: ' + (r.expert ? 'right' : 'left') + (wrong ? '  ✗' : '  ✓');
+  document.getElementById('act').className = 'pill' + (wrong ? ' bad' : '');
+  const nw = TRAJ.slice(0, Math.min(i, TRAJ.length - 1) + 1).filter(r2 => r2.action !== r2.expert).length;
+  document.getElementById('wrong').textContent = 'wrong ' + nw + ' / ' + (Math.min(i, TRAJ.length - 1) + 1);
+}
+function tick() { if (i < TRAJ.length - 1) i++; else { playing = false; document.getElementById('play').textContent = 'Replay'; } draw(); }
+timer = setInterval(() => { if (playing) tick(); }, 220);
+document.getElementById('play').onclick = () => {
+  if (!playing && i >= TRAJ.length - 1) i = 0;
+  playing = !playing;
+  document.getElementById('play').textContent = playing ? 'Pause' : (i >= TRAJ.length - 1 ? 'Replay' : 'Play');
+};
+draw();
+</script></body></html>

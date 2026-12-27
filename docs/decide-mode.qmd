@@ -65,7 +65,7 @@ You run these gates before training.
 
 The production quadlet mounts the base build with no `--lora`. You load
 an adapter only in a separate instance of the LoRA build with
-`--lora <adapter dir>`, on a free GPU, and you run the same probe there.
+`--lora <adapter dir>`, on a free graphics processing unit (GPU), and you run the same probe there.
 
 For related information, see: [Training](training.qmd),
 [Limitations](limitations.qmd).

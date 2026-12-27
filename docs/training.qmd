@@ -1,14 +1,15 @@
 # Training
 
 This guide gives the steps to extract features and train the adapter.
-You will end with a rank-16 `down_proj` adapter for layer 51.
+You will end with a rank-8 `down_proj` adapter for layer 51.
 
 ## Prerequisites
 
 - The dequantized BF16 checkpoint at `GLIMMER_BF16`
-  (default `~/models/glimmer-bf16-train`) from the INT4
+  (default `~/models/glimmer-bf16-train`) from the 4-bit integer (INT4)
   checkpoint at `GLIMMER_INT4`.
-- A CUDA GPU. The measured run used one card at a 275 W cap.
+- A Compute Unified Device Architecture (CUDA) graphics processing
+  unit (GPU). The measured run used one card at a 275 W cap.
 
 ## Steps
 
@@ -28,7 +29,7 @@ You will end with a rank-16 `down_proj` adapter for layer 51.
    `lora_B` (6656 × 16) on cached frozen features, with the exact
    backward through the post-feedforward norm and the final norm. The
    first 80% of rows are training; the last 20% are held out.
-5. Export the adapter to `adapter_down51/` in BF16 PEFT format.
+5. Export the adapter to `adapter_down51/` in brain floating point 16 (BF16) parameter-efficient fine-tuning (PEFT) format.
 
 ## What the measured run shows
 

@@ -1,4 +1,4 @@
-# CartPole LoRA
+# CartPole low-rank adaptation (LoRA)
 
 This document set specifies a CartPole policy for Muse Glimmer as a
 one-pass typed decision, and records how you train it. It is for a person
