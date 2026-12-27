@@ -49,7 +49,7 @@ Rules:
 `decide.py` loads `prompt.txt` and uses the request shape above. The parity
 gates (local zero-adapter logit-gap reproduction, then served-model gap
 with thinking off, comparing the *difference* not absolute logprobs)
-must pass before training. See `CURRICULUM.md`.
+must pass before training. See `curriculum.py`.
 
 ## Measured result
 
@@ -82,7 +82,7 @@ Splits are by episode seed, not by row. Regenerate validation/test with
 
 ## Curriculum
 
-See `CURRICULUM.md`: one cumulative adapter, grown stage by stage with
+See `curriculum.py`: one cumulative adapter, grown stage by stage with
 replay. Promotion uses the chance-adjusted score (Wilson lower bound on
 accuracy, mapped through the majority-baseline adjustment) on two
 disjoint seed sets, with ECE ≤ 0.05.
@@ -93,4 +93,4 @@ disjoint seed sets, with ECE ≤ 0.05.
 - `extract_features.py` — frozen-feature extraction (last-layer `down_proj`)
 - `train_down.py` — exact-backward `down_proj` LoRA training
 - `scripts/make_data.py`, `scripts/make_splits.py` — train / validation / test generation
-- `CURRICULUM.md`, `curriculum.py` — frontier tracking
+- `curriculum.py` — frontier tracking
