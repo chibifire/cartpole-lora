@@ -46,8 +46,7 @@ Rules:
   the LoRA build with `--lora <adapter dir>`; never assume the running
   service has it.
 
-`decide.py` as committed still uses `max_tokens: 32` with thinking on; fix
-that to the shape above before trusting any number from it. The parity
+`decide.py` loads `prompt.txt` and uses the request shape above. The parity
 gates (local zero-adapter logit-gap reproduction, then served-model gap
 with thinking off, comparing the *difference* not absolute logprobs)
 must pass before training. See `CURRICULUM.md`.

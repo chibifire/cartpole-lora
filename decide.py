@@ -1,30 +1,28 @@
 """Decide-style CartPole policy: one forward pass, typed Choice readout.
 
 The state is presented as a decision with two options (push left / push
-right). The first generated token's logprobs for "0" and "1" are read as
-the option distribution and softmaxed over those two options only.
-No free-text generation, no parsing.
+right). The first token's logprobs for "0" and "1" are read as the option
+distribution and softmaxed over those two options only.
+No free-text generation, no parsing, no answer prefill.
 """
 import json, sys, urllib.request
+from pathlib import Path
 sys.path.insert(0, ".")
 import numpy as np
 from cartpole import reset, step
 
 API = "http://127.0.0.1:8135/v1/chat/completions"
+TEMPLATE = Path(__file__).with_name("prompt.txt").read_text().strip()
 
 def decide(state):
-    prompt = (
-        "CartPole: keep the pole upright. State (cart position, cart velocity, "
-        f"pole angle, pole angular velocity) = ({state[0]:.3f}, {state[1]:.3f}, "
-        f"{state[2]:.3f}, {state[3]:.3f}). Pole angle 0 is upright. "
-        "Reply with exactly one digit: 0 to push left, 1 to push right."
-    )
+    prompt = TEMPLATE.format(x=state[0], xd=state[1], th=state[2], thd=state[3])
     last_err = None
     for _ in range(3):
         body = json.dumps({"model": "muse-glimmer-1.5-30b-qengine",
                            "messages": [{"role": "user", "content": prompt}],
-                           "max_tokens": 32, "temperature": 0,
-                           "logprobs": True, "top_logprobs": 10}).encode()
+                           "chat_template_kwargs": {"enable_thinking": False},
+                           "max_tokens": 1, "temperature": 0,
+                           "logprobs": True, "top_logprobs": 2}).encode()
         req = urllib.request.Request(API, data=body, headers={"Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
@@ -40,10 +38,6 @@ def decide(state):
                 m = max(top["0"], top["1"])
                 p1 = np.exp(top["1"] - m) / (np.exp(top["0"] - m) + np.exp(top["1"] - m))
                 return (1 if p1 > 0.5 else 0), float(p1)
-        # Fall back to the generated digit when logprobs are unavailable.
-        digits = [c for c in (choice.get("message", {}).get("content") or "") if c in "01"]
-        if digits:
-            return int(digits[0]), 1.0
         last_err = ValueError("no usable decision readout")
     raise last_err
 
