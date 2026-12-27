@@ -64,8 +64,6 @@ two-option loss:
 - Adapter: `adapter_down51/` (BF16 PEFT format, `lora_A` 16×19968,
   `lora_B` 6656×16)
 
-The full-model driver in `scripts/train.cpp` is a reference implementation
-only; the trained adapter comes from `train_down.py` on cached frozen
 features from `extract_features.py`.
 
 ## Data and release
@@ -98,5 +96,4 @@ disjoint seed sets, with ECE ≤ 0.05.
 - `scripts/make_data.py`, `scripts/make_splits.py` — train / validation / test generation
 - `kernels/` — LeanSlang training kernels (`mm_fwd`, `mm_bwd_*`,
   `rmsnorm_fwd`, `adam_step`)
-- `scripts/train.cpp` — full-model reference driver
 - `CURRICULUM.md`, `curriculum.py` — frontier tracking
