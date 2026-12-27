@@ -1,0 +1,20 @@
+# Sources
+
+This page lists every file the pages read, as named in `sources.json`.
+
+| Alias | File |
+|---|---|
+| decide | `decide.py` |
+| train | `train_down.py` |
+| extract | `extract_features.py` |
+| cartpole | `cartpole.py` |
+| curriculum | `curriculum.py` |
+| prompt | `prompt.txt` |
+| make_data | `scripts/make_data.py` |
+| make_splits | `scripts/make_splits.py` |
+| dequantize | `dequantize.py` |
+
+A page reads only the files that `sources.json` lists, by alias, never
+by path.
+
+For related information, see: [Licences](licences.qmd).

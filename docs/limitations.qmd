@@ -1,0 +1,26 @@
+# Limitations
+
+This page lists what the system does not do.
+
+## Design limits
+
+- The adapter touches one matrix: layer 51's `down_proj`. Everything
+  upstream is frozen.
+- The decision is two options, `"0"` and `"1"`. No other option sets
+  are trained.
+- Training is behaviour cloning on cached features. No reinforcement
+  update has run.
+- Feature extraction reads the last prompt position only. No history
+  is presented.
+
+## Current limits
+
+- The measured lift is preliminary: 0.477 to 0.523 on 300 held-out
+  examples, within noise.
+- The parity gates in [Decider mode](decide-mode.qmd) have not passed
+  yet. No training is promoted until they do.
+- `decide.py` has not yet been run in a closed episode against the
+  served model with the adapter loaded.
+
+For related information, see: [Decider mode](decide-mode.qmd),
+[Roadmap](roadmap.qmd).

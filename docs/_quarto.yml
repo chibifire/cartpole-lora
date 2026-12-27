@@ -1,0 +1,25 @@
+project:
+  type: book
+  output-dir: _site
+
+book:
+  title: "CartPole LoRA"
+  author: "K. S. Ernest (iFire) Lee"
+  chapters:
+    - index.qmd
+    - decide-mode.qmd
+    - training.qmd
+    - limitations.qmd
+    - roadmap.qmd
+    - glossary.qmd
+    - sources.qmd
+    - licences.qmd
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+  epub:
+    toc: true
+  typst:
+    paper: a4

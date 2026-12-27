@@ -1,0 +1,50 @@
+# Training
+
+This guide gives the steps to extract features and train the adapter.
+You will end with a rank-16 `down_proj` adapter for layer 51.
+
+## Prerequisites
+
+- The dequantized BF16 checkpoint at `GLIMMER_BF16`
+  (default `~/models/glimmer-bf16-train`), produced by `dequantize.py`
+  from the INT4 checkpoint at `GLIMMER_INT4`.
+- A CUDA GPU. The measured run used one card at a 275 W cap.
+
+## Steps
+
+1. Generate the training data with `scripts/make_data.py`. It writes
+   `train_data.jsonl`: 3000 rows, each a prompt tokenized from
+   `prompt.txt` plus `answer_id`.
+2. Generate validation and test from fresh seeds with
+   `scripts/make_splits.py`: `val_data.jsonl` (seed 1000) and
+   `test_data.jsonl` (seed 2000), 600 rows each. Splits are by episode
+   seed, not by row.
+3. Extract features with
+   `extract_features.py <limit> <in.jsonl> <out.npz>`. For each example
+   you cache `r` (the residual entering the MLP) and `down_in` (the
+   `down_proj` input) at the last prompt position only. The base below
+   the last layer is frozen, so the cache is exact, not an approximation.
+4. Train with `train_down.py`. It trains `lora_A` (16 × 19968) and
+   `lora_B` (6656 × 16) on cached frozen features, with the exact
+   backward through the post-feedforward norm and the final norm. The
+   first 80% of rows are training; the last 20% are held out.
+5. Export the adapter to `adapter_down51/` in BF16 PEFT format.
+
+## What the measured run shows
+
+The measured run trained on 1500 expert demonstrations and reported
+held-out decision accuracy 0.477 (zero-B baseline) to 0.523. That is
+behaviour cloning on cached features, not episode play, and the lift is
+within noise at 300 held-out examples. You treat the result as
+preliminary.
+
+## Promotion
+
+`curriculum.py` promotes a stage when the chance-adjusted score clears
+0.70 on the Wilson lower bound, computed on accuracy and mapped through
+`max(1/k, majority rate)`, on two disjoint seed sets of at least 1000
+held-out decisions, with ECE at most 0.05. The first uncleared stage
+stops the frontier.
+
+For related information, see: [Decider mode](decide-mode.qmd),
+[Roadmap](roadmap.qmd).

@@ -1,0 +1,71 @@
+# Decider mode
+
+This page specifies how you score a CartPole state as a typed decision
+against the served model, for a person who runs the served model.
+
+## The request
+
+You send one user message with the state and the typed question. You
+send no assistant reply. The served model is `muse-glimmer-1.5-30b-qengine`
+on `http://127.0.0.1:8135/v1`.
+
+```json
+{
+  "model": "muse-glimmer-1.5-30b-qengine",
+  "messages": [{"role": "user", "content": "<state + typed question>"}],
+  "chat_template_kwargs": {"enable_thinking": false},
+  "max_tokens": 1,
+  "temperature": 0,
+  "logprobs": true,
+  "top_logprobs": 2
+}
+```
+
+`thinking_budget: 0` or `reasoning_effort: "none"` also turn thinking off.
+You take the first-token top_logprobs for `"0"` and `"1"` and softmax
+over those two tokens only.
+
+## The readout
+
+The prompt is the data. The decision is the readout at the last prompt
+position. You seed no answer token: prefill changes the distribution you
+score.
+
+| Rule | Why |
+|---|---|
+| Thinking off | With thinking on, the readout is taken after generated reasoning, not at the decision position. |
+| `max_tokens: 1` | Larger values read the readout after generation has started. |
+| Softmax over the two option tokens only | The other tokens are not options. |
+
+> **Warning**
+>
+> A `response_format` JSON-schema mask constrains to JSON syntax (quote
+> first), not directly to a digit token. Use the plain logprobs readout
+> for typed decisions.
+
+## Tokenization
+
+QEngine owns tokenization. It loads `tokenizer.json` and renders the
+model's own `chat_template.jinja` server-side. You send plain text and
+never tokenize client-side for the served call.
+
+## Parity gates
+
+You run these gates before training.
+
+1. Local forward with zero adapter must reproduce the full model's
+   `"0"` / `"1"` logit gap on 20 or more prompts. This checks token ids,
+   the logit scale, and the softcap.
+2. Served model, thinking off: compare the logit *difference*, not
+   absolute logprobs. Masked logprobs may be renormalised.
+3. Extract features only at the served answer position, with thinking
+   off, not at the raw prompt position with reasoning enabled.
+
+## Adapter evaluation
+
+The production quadlet mounts the base build with no `--lora`. You load
+an adapter only in a separate instance of the LoRA build with
+`--lora <adapter dir>`, on a free GPU, and you run the same probe there.
+
+For related information, see: [Training](training.qmd),
+[Limitations](limitations.qmd).

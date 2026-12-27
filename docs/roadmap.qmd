@@ -1,0 +1,16 @@
+# Roadmap
+
+This page is a roadmap and is not part of the contract.
+
+- Pass the parity gates: local logit-gap reproduction, then served
+  logit-difference comparison with thinking off.
+- Run a closed episode with the adapter loaded in a separate LoRA-build
+  instance.
+- Train on validation and test features with the promotion gate in
+  `curriculum.py`.
+- Add Noul read-off stages, then Choice-k with 3 to 8 options, then
+  Score stages, then DAgger and reward-weighted updates.
+- Publish the document set in HTML, EPUB and PDF from this directory.
+
+For related information, see: [Decider mode](decide-mode.qmd),
+[Training](training.qmd).

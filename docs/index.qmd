@@ -1,0 +1,18 @@
+# CartPole LoRA
+
+This document set specifies a CartPole policy for Muse Glimmer as a
+one-pass typed decision, and records how you train it. It is for a person
+who runs the served model or trains the adapter.
+
+- [Decider mode](decide-mode.qmd) specifies the request, the readout, and
+  the parity gates.
+- [Training](training.qmd) gives the steps to extract features and train
+  the adapter.
+- [Limitations](limitations.qmd) lists what the system does not do.
+- [Roadmap](roadmap.qmd) lists work that is planned or not done.
+- [Glossary](glossary.qmd) indexes the terms of this project.
+- [Sources](sources.qmd) lists the files the pages read.
+- [Licences](licences.qmd) lists the licence of each source file.
+
+For related information, see: [Decider mode](decide-mode.qmd),
+[Training](training.qmd).
