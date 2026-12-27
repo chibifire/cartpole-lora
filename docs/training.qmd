@@ -6,7 +6,7 @@ You will end with a rank-16 `down_proj` adapter for layer 51.
 ## Prerequisites
 
 - The dequantized BF16 checkpoint at `GLIMMER_BF16`
-  (default `~/models/glimmer-bf16-train`), produced by `dequantize.py`
+  (default `~/models/glimmer-bf16-train`), produced by `src/dequantize.py`
   from the INT4 checkpoint at `GLIMMER_INT4`.
 - A CUDA GPU. The measured run used one card at a 275 W cap.
 
@@ -14,7 +14,7 @@ You will end with a rank-16 `down_proj` adapter for layer 51.
 
 1. Generate the training data with `scripts/make_data.py`. It writes
    `train_data.jsonl`: 3000 rows, each a prompt tokenized from
-   `prompt.txt` plus `answer_id`.
+   `data/prompt.txt` plus `answer_id`.
 2. Generate validation and test from fresh seeds with
    `scripts/make_splits.py`: `val_data.jsonl` (seed 1000) and
    `test_data.jsonl` (seed 2000), 600 rows each. Splits are by episode
@@ -24,7 +24,7 @@ You will end with a rank-16 `down_proj` adapter for layer 51.
    you cache `r` (the residual entering the MLP) and `down_in` (the
    `down_proj` input) at the last prompt position only. The base below
    the last layer is frozen, so the cache is exact, not an approximation.
-4. Train with `train_down.py`. It trains `lora_A` (16 × 19968) and
+4. Train with `src/train_down.py`. It trains `lora_A` (16 × 19968) and
    `lora_B` (6656 × 16) on cached frozen features, with the exact
    backward through the post-feedforward norm and the final norm. The
    first 80% of rows are training; the last 20% are held out.
@@ -40,7 +40,7 @@ preliminary.
 
 ## Promotion
 
-`curriculum.py` promotes a stage when the chance-adjusted score clears
+`src/curriculum.py` promotes a stage when the chance-adjusted score clears
 0.70 on the Wilson lower bound, computed on accuracy and mapped through
 `max(1/k, majority rate)`, on two disjoint seed sets of at least 1000
 held-out decisions, with ECE at most 0.05. The first uncleared stage

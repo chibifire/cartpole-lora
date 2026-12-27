@@ -4,7 +4,8 @@
 
 """Generate decide-style training data: tokenized prompts from the expert."""
 import json, os, sys
-sys.path.insert(0, ".")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import numpy as np
 from cartpole import expert_dataset
 from transformers import AutoTokenizer

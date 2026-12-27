@@ -4,14 +4,14 @@ This page lists the licence of each source file as found.
 
 | File | Licence | Copyright |
 | --- | --- | --- |
-| `decide.py` | MIT | 2026 K. S. Ernest (iFire) Lee |
-| `train_down.py` | MIT | 2026 K. S. Ernest (iFire) Lee |
-| `extract_features.py` | MIT | 2026 K. S. Ernest (iFire) Lee |
-| `cartpole.py` | MIT | 2026 K. S. Ernest (iFire) Lee |
-| `curriculum.py` | MIT | 2026 K. S. Ernest (iFire) Lee |
-| `prompt.txt` | MIT | 2026 K. S. Ernest (iFire) Lee |
+| `src/decide.py` | MIT | 2026 K. S. Ernest (iFire) Lee |
+| `src/train_down.py` | MIT | 2026 K. S. Ernest (iFire) Lee |
+| `src/extract_features.py` | MIT | 2026 K. S. Ernest (iFire) Lee |
+| `src/cartpole.py` | MIT | 2026 K. S. Ernest (iFire) Lee |
+| `src/curriculum.py` | MIT | 2026 K. S. Ernest (iFire) Lee |
+| `data/prompt.txt` | MIT | 2026 K. S. Ernest (iFire) Lee |
 | `scripts/make_data.py` | MIT | 2026 K. S. Ernest (iFire) Lee |
 | `scripts/make_splits.py` | MIT | 2026 K. S. Ernest (iFire) Lee |
-| `dequantize.py` | MIT | 2026 K. S. Ernest (iFire) Lee |
+| `src/dequantize.py` | MIT | 2026 K. S. Ernest (iFire) Lee |
 
 The full licence text is in `LICENSE` and `LICENSES/MIT.txt`.

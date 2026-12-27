@@ -19,7 +19,7 @@ This page lists what the system does not do.
   examples, within noise.
 - The parity gates in [Decider mode](decide-mode.qmd) have not passed
   yet. No training is promoted until they do.
-- `decide.py` has not yet been run in a closed episode against the
+- `src/decide.py` has not yet been run in a closed episode against the
   served model with the adapter loaded.
 
 For related information, see: [Decider mode](decide-mode.qmd),

@@ -7,7 +7,7 @@ This page is a roadmap and is not part of the contract.
 - Run a closed episode with the adapter loaded in a separate LoRA-build
   instance.
 - Train on validation and test features with the promotion gate in
-  `curriculum.py`.
+  `src/curriculum.py`.
 - Add Noul read-off stages, then Choice-k with 3 to 8 options, then
   Score stages, then DAgger and reward-weighted updates.
 - Publish the document set in HTML, EPUB and PDF from this directory.

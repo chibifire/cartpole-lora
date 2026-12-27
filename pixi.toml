@@ -11,5 +11,5 @@ numpy = ">=1.26"
 cuda-toolkit = ">=12.8"
 
 [tasks]
-train = "python train_down.py"
-extract = "python extract_features.py"
+train = "python src/train_down.py"
+extract = "python src/extract_features.py"

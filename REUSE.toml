@@ -8,7 +8,16 @@ path = [
   ".gitignore",
   "CITATION.cff",
   "pixi.toml",
-  "prompt.txt",
+  "data/prompt.txt",
+]
+SPDX-FileCopyrightText = "2026 K. S. Ernest (iFire) Lee"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+precedence = "aggregate"
+path = [
+  "docs/**",
+  ".markdownlint.json",
 ]
 SPDX-FileCopyrightText = "2026 K. S. Ernest (iFire) Lee"
 SPDX-License-Identifier = "MIT"

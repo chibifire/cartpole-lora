@@ -11,12 +11,13 @@ No free-text generation, no parsing, no answer prefill.
 """
 import json, sys, urllib.request
 from pathlib import Path
-sys.path.insert(0, ".")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np
 from cartpole import reset, step
 
 API = "http://127.0.0.1:8135/v1/chat/completions"
-TEMPLATE = Path(__file__).with_name("prompt.txt").read_text().strip()
+TEMPLATE = (Path(__file__).resolve().parent.parent / "data" / "prompt.txt"
+            ).read_text().strip()
 
 def decide(state):
     prompt = TEMPLATE.format(x=state[0], xd=state[1], th=state[2], thd=state[3])
