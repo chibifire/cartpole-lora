@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 K. S. Ernest (iFire) Lee
+#
+# SPDX-License-Identifier: MIT
+
 """Train LoRA (rank 16) on layer 51's down_proj only, from cached frozen features.
 
 Forward is exact for this slice: out = r + W_d(down_in) + scale*B(A(down_in)),

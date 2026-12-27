@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 K. S. Ernest (iFire) Lee
+#
+# SPDX-License-Identifier: MIT
+
 """Frontier tracking for the decider-form curriculum.
 
 Records stage evaluations in curriculum_log.jsonl and reports the current

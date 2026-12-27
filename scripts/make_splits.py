@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 K. S. Ernest (iFire) Lee
+#
+# SPDX-License-Identifier: MIT
+
 """Generate validation and test decide-style data from fresh expert seeds.
 
 Disjoint from train_data.jsonl (seed 0, 60 episodes). Validation uses seed

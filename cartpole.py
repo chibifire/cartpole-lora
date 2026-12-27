@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 K. S. Ernest (iFire) Lee
+#
+# SPDX-License-Identifier: MIT
+
 """CartPole-v1 dynamics (Gymnasium spec) in pure numpy, plus a PD expert."""
 import numpy as np
 

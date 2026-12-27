@@ -1,0 +1,15 @@
+version = 1
+
+[[annotations]]
+precedence = "aggregate"
+path = [
+  "LICENSE",
+  "README.md",
+  ".gitignore",
+  "CITATION.cff",
+  "flake.lock",
+  "pixi.toml",
+  "prompt.txt",
+]
+SPDX-FileCopyrightText = "2026 K. S. Ernest (iFire) Lee"
+SPDX-License-Identifier = "MIT"

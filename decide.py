@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 K. S. Ernest (iFire) Lee
+#
+# SPDX-License-Identifier: MIT
+
 """Decide-style CartPole policy: one forward pass, typed Choice readout.
 
 The state is presented as a decision with two options (push left / push

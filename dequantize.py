@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 K. S. Ernest (iFire) Lee
+#
+# SPDX-License-Identifier: MIT
+
 """Dequantize the packed INT4 Glimmer checkpoint to bf16 safetensors."""
 import json, os
 from pathlib import Path

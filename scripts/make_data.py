@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 K. S. Ernest (iFire) Lee
+#
+# SPDX-License-Identifier: MIT
+
 """Generate decide-style training data: tokenized prompts from the expert."""
 import json, os, sys
 sys.path.insert(0, ".")

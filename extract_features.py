@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 K. S. Ernest (iFire) Lee
+#
+# SPDX-License-Identifier: MIT
+
 """Extract frozen features for last-layer down_proj LoRA training.
 
 For each training example, run the Glimmer backbone once and cache, at the
