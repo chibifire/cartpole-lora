@@ -3,9 +3,7 @@
   "train": "src/train_down.py",
   "extract": "src/extract_features.py",
   "cartpole": "src/cartpole.py",
-  "curriculum": "src/curriculum.py",
   "prompt": "data/prompt.txt",
   "make_data": "scripts/make_data.py",
-  "make_splits": "scripts/make_splits.py",
-  "dequantize": "src/dequantize.py"
+  "make_splits": "scripts/make_splits.py"
 }

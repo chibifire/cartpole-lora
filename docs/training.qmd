@@ -6,8 +6,8 @@ You will end with a rank-16 `down_proj` adapter for layer 51.
 ## Prerequisites
 
 - The dequantized BF16 checkpoint at `GLIMMER_BF16`
-  (default `~/models/glimmer-bf16-train`), produced by `src/dequantize.py`
-  from the INT4 checkpoint at `GLIMMER_INT4`.
+  (default `~/models/glimmer-bf16-train`) from the INT4
+  checkpoint at `GLIMMER_INT4`.
 - A CUDA GPU. The measured run used one card at a 275 W cap.
 
 ## Steps
@@ -40,7 +40,7 @@ preliminary.
 
 ## Promotion
 
-`src/curriculum.py` promotes a stage when the chance-adjusted score clears
+A stage promotes when the chance-adjusted score clears
 0.70 on the Wilson lower bound, computed on accuracy and mapped through
 `max(1/k, majority rate)`, on two disjoint seed sets of at least 1000
 held-out decisions, with ECE at most 0.05. The first uncleared stage
