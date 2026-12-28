@@ -42,7 +42,7 @@ def main(limit=1500):
         ids = torch.tensor([row['prompt_ids']], device='cuda:0')
         with torch.no_grad():
             model(input_ids=ids)
-        R.append(feature_cache['r'].numpy()); D.append(feature_cache['down_in'].numpy())
+        residuals.append(feature_cache['r'].numpy()); down_inputs.append(feature_cache['down_in'].numpy())
         answers.append(row['answer_id'])
         if (i + 1) % 100 == 0:
             print(f"{i+1}/{len(rows)}  {time.time()-t0:.0f}s", flush=True)
